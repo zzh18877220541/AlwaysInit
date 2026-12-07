@@ -35,3 +35,4 @@
 | 独立对抗式 Review 清单与回执 | [rules/independent-review.md](rules/independent-review.md) |
 | `human/` 简版写法、`code/` 边界与迁移包 | [rules/docs-and-migration.md](rules/docs-and-migration.md) |
 | I/O 禁扫范围与直连下载检查 | [rules/io-and-network.md](rules/io-and-network.md) |
+| 模型特定行为纠偏（仅按自身模型读取） | [rules/models/README.md](rules/models/README.md)（Gemini 自动读 `GEMINI.md`；Claude 自动读 `CLAUDE.md`；Codex/GPT 读 [codex.md](rules/models/codex.md)） |

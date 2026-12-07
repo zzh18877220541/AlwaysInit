@@ -20,5 +20,5 @@
 
 ## 4. 跨机迁移包清单
 
-- 迁移包明选：`.gitignore`、`AGENTS.md`、`interfaces.md`、`verify_run.py`、`rules/`、`.agents/skills/` 和审核过的 `workspace/` 文件。
+- 迁移包明选：`.gitignore`、`AGENTS.md`、`GEMINI.md`、`CLAUDE.md`、`interfaces.md`、`verify_run.py`、`rules/`（含 `rules/models/`）、`.agents/skills/` 和审核过的 `workspace/` 文件。
 - 打包前检查文件内容与所有相对链接目标有效。

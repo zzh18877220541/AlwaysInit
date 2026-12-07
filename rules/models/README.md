@@ -1,0 +1,26 @@
+# 模型特定上下文路由（AlwaysInit）
+
+不同模型的常见行为偏差不同，应按**模型/客户端隔离**维护纠偏指令，避免把 A 模型的补丁喂给 B 模型浪费上下文或产生反作用。
+
+## 1. 仓内入口（随 AlwaysInit 跨机迁移，单一事实来源）
+
+| 模型 / 客户端 | 加载方式 | 事实来源文件 | 其他模型是否读取 |
+| --- | --- | --- | --- |
+| Gemini / Antigravity / Gemini CLI | Antigravity 自动叠加 `AGENTS.md` + `GEMINI.md`；Gemini CLI 需在 `~/.gemini/settings.json` 配 `"context": {"fileName": ["AGENTS.md", "GEMINI.md"]}` | [GEMINI.md](../../GEMINI.md) | 否（0 token 开销） |
+| Claude Code | 客户端自动加载根目录 `CLAUDE.md`（顶部 `@AGENTS.md` 继承通用宪法） | [CLAUDE.md](../../CLAUDE.md) | 否（0 token 开销） |
+| Codex / GPT（无独立根文件名的客户端） | 通过 `AGENTS.md` 路由表按自身模型按需读取 | [codex.md](codex.md) | 否（其他模型忽略该行） |
+
+> 后续若接入新模型：客户端支持专属根文件时，沿用“专属根文件 = 单一事实来源”；仅读 `AGENTS.md` 时，在 `rules/models/<model>.md` 新增并在 `AGENTS.md` 路由表登记。
+
+## 2. 本机全局入口（跨仓库生效，非仓内文件）
+
+若希望某条模型纠偏对本机**所有仓库**生效，可同步到各客户端全局位置：
+- Gemini / Antigravity：`~/.gemini/GEMINI.md` / `~/.gemini/config/`
+- Claude Code：`~/.claude/CLAUDE.md`
+- Codex：`~/.codex/AGENTS.md`（或 `~/.codex/config.toml` 的 `developer_instructions`）
+
+## 3. 编写原则
+
+- **只写经验证的真问题**：遇到某模型反复出现特定坏习惯再补一条，不预写空泛口号。
+- **不与 `AGENTS.md` 重复**：通用红线与流程写进 `AGENTS.md` / `rules/`，这里只放模型特有纠偏。
+- **保持精炼**：每个模型文件建议控制在 50 行以内。
