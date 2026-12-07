@@ -1,4 +1,6 @@
 /adapters/
+/code/
+/.maestro/
 /runs/
 /.scratch/
 __pycache__/
