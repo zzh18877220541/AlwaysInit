@@ -1,47 +1,37 @@
-## I/O 安全红线
+# 工作区宪法与路由（L0，硬上限 ≤ 100 行）
 
-- 禁止对共享大目录、数据根或运行产物根（如 `runs/`、大型资产库根目录）执行全盘递归扫描（`find` / `bfs` / `grep -r` / `rg` / `fd` / `ls -R`）；仅在当前任务目录、明确指定的浅层输入目录或受限源码目录下检索。具体站点的受保护路径见 `adapters/<站点>/` 说明。
+本文件为常驻上下文，**严禁超过 100 行**；只留最通用的原则与红线，操作细则一律下沉至 `rules/`（L0.5）、`.agents/skills/`（L1）或专题/仓级文档（L2）。
 
-# 工作区规则
+## 不可逾越的红线
 
-## 从哪开始
+- **I/O 安全**：禁止对 `runs/`、共享大目录或大型资产库根目录执行全盘递归扫描；详见 [rules/io-and-network.md](rules/io-and-network.md)。
+- **直连下载**：任何下载不得走用户 Clash 代理，下载前清代理环境变量，无法确认直连则停止；详见 [rules/io-and-network.md](rules/io-and-network.md)。
+- **`code/` 受限**：未经用户明确允许，不得将新代码归入 `code/`；详见 [rules/docs-and-migration.md](rules/docs-and-migration.md)。
+- **现场保护**：已有结果、他人任务与并行未提交改动受保护，禁止 `reset --hard` 或无确认清理。
 
-从 [主题索引](workspace/index.md) 逐级阅读命中的子主题和问题。通用操作读 [日常操作 skill](.agents/skills/workspace-operator/SKILL.md)。当前环境缺少能力时读 [适配器实现 skill](.agents/skills/adapter-implementation/SKILL.md)。写代码、重构或做系统优化前读 [代码品味与架构 skill](.agents/skills/code-taste/SKILL.md)。按任务打开链接，限制首次读取的文件。
+## 通用交付铁律
 
-## 放在哪里
+- **Worktree 隔离并行**：同仓多任务并行时用独立 `git worktree` + 独立分支，禁止在脏主工作树混改；详见 [rules/git-worktree.md](rules/git-worktree.md)。
+- **小步原子 Commit**：逻辑单元通过门禁、单测与独立 Review 后立即精确暂存并提交，多仓分仓提交；详见 [rules/git-worktree.md](rules/git-worktree.md)。
+- **默认强制独立 Reviewer**：执行者 ≠ 审计者；任何实质性产出在提交与交付前，主动派发独立只读 Reviewer 子代理对抗审查并闭环阻断/高风险项，回复附卫生与 Review 回执；详见 [rules/independent-review.md](rules/independent-review.md)。
 
-- `workspace/<主题>/` 放研究问题和判断。无归属内容放 `workspace/others/`。按该层索引定位进展、公共资料和问题。
-- `code/<仓>/` 放组件代码。不同上游才需要独立代码根。组件和适配器可以按需接入。
-- `runs/` 保存实际生效的配置、代码与输入身份、尝试、结果及产物引用。完整 checkpoint 按 run 的预算和引用关系保留。
-- `adapters/` 放本站实现、配置与验收证据。
-- `.scratch/` 随时可清理。用于结论和交接的证据放到稳定位置，凭据由执行环境注入。
+## 目录分工
 
-`code/` 是受限目录：只有用户明确允许放入的代码才能放在这里。未获明确允许时，不得把新写、修改、复制或下载的代码归入 `code/`；先在任务对应的原仓库或获准位置工作。不能确定某处是否获准时，先询问用户。此规则不授权移动或删除已有文件。
+- `workspace/<主题>/`：研究问题、进展与人工简版（`human/`）；无归属放 `workspace/others/`。
+- `code/<仓>/`：获准纳入的组件代码（各自独立 Git 仓与仓级 `AGENTS.md`）。
+- `runs/`：生效配置、身份、尝试、收据与产物引用；`.scratch/` 随时可清理。
+- `adapters/<站点>/`：本站实现、硬件特化 Profile 与验收证据。
+- `rules/`：L0.5 跨主题通用规则库；`.agents/skills/`：L1 场景操作规程。
 
-## 给人看的文档
+## 按需路由索引
 
-- 主题的 `human/` 放人工评审简版，主题索引优先链接它。每个问题尽量一页，一分钟能扫完。
-- 结论放第一句，只留影响判断的规则、关键例子和有实质影响的验证状态。每条只讲一件事。
-- 字段、完整代码示例、出处和验收步骤写进详细规范。简版给链接，两版随结论一起更新。
-
-运行和清理服从现场权限。已有结果和他人任务受保护。评测完成度及可比性以规格、实际运行收据和结果为准。
-
-## 网络与下载
-
-- 任何下载都不得经过用户的 Clash 代理。下载前检查并清除会让请求走 Clash 的代理环境变量或工具配置；不能确认直连时，先停止下载并说明原因。
-
-## 代码品味与架构
-
-- **分层与分离**：核心仓只留跨机器通用逻辑与安全默认 Hook；机器/硬件特化配置与妥协下沉到 `adapters/<站点>/`，不污染核心代码。
-- **优化分级**：跨机等价优化默认进核心；有硬件假设或可靠性取舍的优化由站点 Profile 显式开启并记入收据。
-- **文档跟随**：新增 Hook、分层调整或硬件踩坑同步更新文档（简版一分钟扫完，详版留开关与验收命令）。
-- **门禁优先**：文件/函数规模、分层边界、I/O 红线优先落成静态检查与单测，详细规范见 [code-taste](.agents/skills/code-taste/SKILL.md)。
-
-## Git、Worktree 与独立 Review 纪律
-
-- **并行开发用 Worktree 隔离**：同一代码库同时推进多个任务时，禁止在主工作树混改；动工前先查 `git status` 与 `git worktree list`，若主工作树已有其他任务的未提交改动，新建独立 `git worktree` 与独立分支（`feat/<topic>` / `fix/<topic>`）隔离开发，合入后及时清理。严禁 `reset --hard` 或覆盖其他并行任务的改动。
-- **小步原子 Commit**：每完成一个可独立验证的逻辑单元（修复一个 bug、完成一个特性或重构），过门禁、单测与独立 Review 后**立即原子提交**，不要把跨任务改动长期堆在未提交工作区。只 `git add` 本任务文件，禁止在脏工作树盲目 `git add -A`；多仓改动分仓独立提交。
-- **默认强制独立 Reviewer（不靠人提醒）**：执行者 ≠ 审计者。任何实质性产出（写/改代码、建/修资产、改配置或流程、跑批量任务）在提交与交付前，**必须主动启动独立只读 Reviewer 子代理**（干净上下文，只看目标、diff 与实际产物，不继承作者自我辩护），以对抗式视角审查逻辑漏洞、边界条件、上下游波及面、静默失败与遗漏的历史产物；发现的阻断/高风险问题必须修完复核后再提交。仅纯问答、单行笔误或用户明确声明跳过时豁免。
-- **交接附卫生与 Review 回执**：涉及实质改动的回复末尾简短写明：所在分支/worktree、已提交的 commit SHA（或未提交原因）、门禁与单测结果、以及独立 Reviewer 查出了什么/如何闭环。
-
-迁移包明选 `.gitignore`、`AGENTS.md`、`interfaces.md`、`verify_run.py`、`.agents/skills/` 和审核过的 `workspace/` 文件。打包前检查文件内容和链接目标。
+| 场景 | 先读这里 |
+| --- | --- |
+| 定位研究主题、进展与问题 | [workspace/index.md](workspace/index.md) |
+| 训练、采集、评测、续跑、记进展 | [workspace-operator](.agents/skills/workspace-operator/SKILL.md) |
+| 迁入新环境或接入站点能力 | [adapter-implementation](.agents/skills/adapter-implementation/SKILL.md) |
+| 写代码、重构、系统性能优化 | [code-taste](.agents/skills/code-taste/SKILL.md) |
+| 并行 Worktree 与原子提交细则 | [rules/git-worktree.md](rules/git-worktree.md) |
+| 独立对抗式 Review 清单与回执 | [rules/independent-review.md](rules/independent-review.md) |
+| `human/` 简版写法、`code/` 边界与迁移包 | [rules/docs-and-migration.md](rules/docs-and-migration.md) |
+| I/O 禁扫范围与直连下载检查 | [rules/io-and-network.md](rules/io-and-network.md) |

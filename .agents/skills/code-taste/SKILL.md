@@ -40,6 +40,8 @@ description: 编写、重构、评审或做系统性能优化时遵循的代码�
 
 ## 5. Git Worktree、原子提交与独立 Reviewer 闭环
 
-- **Worktree 并行隔离**：同仓多任务并行时，在干净基线上用 `git worktree add ../<repo>-<topic> -b <type>/<topic>` 开独立工作树；禁止把不同任务的改动混在同一工作树里，也禁止未经确认清理或覆盖他人未提交改动。任务合入主分支后及时 `git worktree remove`。
-- **原子 Commit 习惯**：每个可独立验证的修改单元通过单测、静态门禁与独立 Review 后，**立即精确暂存本任务文件并提交**（`fix(scope): ...` / `feat(scope): ...`），避免长期积累无法回滚的大坨脏工作区。多仓改动分仓独立 commit。
-- **默认强制独立 Reviewer**：不信任作者自查，也不依赖用户事后提醒。任何非微小的代码、资产、配置或流程产出在提交/交付前，主动派发独立只读 Reviewer 子代理（干净上下文、对抗式挑刺），重点检查边界漏洞、隐含假设、上下游波及面、实际产物状态与遗漏回归；所有 blocking / 高风险项闭环修复后再提交，并在回复末尾附上简短 Review 回执。
+本节遵循工作区 L0.5 通用规则，详见 [git-worktree](../../../rules/git-worktree.md) 与 [independent-review](../../../rules/independent-review.md)：
+
+- **Worktree 隔离**：同仓并行开发必须使用独立 `git worktree` 与独立分支，合入后及时清理。
+- **原子提交**：逻辑单元通过门禁、单测与独立 Review 后立即精确暂存提交，多仓分仓提交。
+- **独立 Reviewer**：实质性代码/资产/配置产出在提交前必须经独立只读 Reviewer 对抗审查并闭环阻断/高风险项。
