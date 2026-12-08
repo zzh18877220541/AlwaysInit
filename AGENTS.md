@@ -13,7 +13,7 @@
 
 - **Worktree 隔离并行**：同仓多任务并行时用独立 `git worktree` + 独立分支，禁止在脏主工作树混改；详见 [rules/git-worktree.md](rules/git-worktree.md)。
 - **小步原子 Commit**：逻辑单元通过门禁、单测与独立 Review 后立即精确暂存并提交，多仓分仓提交；详见 [rules/git-worktree.md](rules/git-worktree.md)。
-- **默认强制独立 Reviewer**：执行者 ≠ 审计者；任何实质性产出在提交与交付前，主动派发独立只读 Reviewer 子代理对抗审查并闭环阻断/高风险项，回复附卫生与 Review 回执；详见 [rules/independent-review.md](rules/independent-review.md)。
+- **默认强制独立 Reviewer**：执行者 ≠ 审计者；任何实质性产出在提交与交付前，主动派发独立只读 Reviewer 子代理对整体代码进行审查（非仅审 diff），排查疏漏、Bug、正确性与效率问题并闭环阻断/高风险项，回复附卫生与 Review 回执；详见 [rules/independent-review.md](rules/independent-review.md)。
 
 ## 目录分工
 
@@ -32,7 +32,7 @@
 | 迁入新环境或接入站点能力 | [adapter-implementation](.agents/skills/adapter-implementation/SKILL.md) |
 | 写代码、重构、系统性能优化 | [code-taste](.agents/skills/code-taste/SKILL.md) |
 | 并行 Worktree 与原子提交细则 | [rules/git-worktree.md](rules/git-worktree.md) |
-| 独立对抗式 Review 清单与回执 | [rules/independent-review.md](rules/independent-review.md) |
+| 独立整体代码 Review 清单与回执 | [rules/independent-review.md](rules/independent-review.md) |
 | `human/` 简版写法、`code/` 边界与迁移包 | [rules/docs-and-migration.md](rules/docs-and-migration.md) |
 | I/O 禁扫范围与直连下载检查 | [rules/io-and-network.md](rules/io-and-network.md) |
 | 模型特定行为纠偏（仅按自身模型读取） | [rules/models/README.md](rules/models/README.md)（Gemini 自动读 `GEMINI.md`；Claude 自动读 `CLAUDE.md`；Codex/GPT 读 [codex.md](rules/models/codex.md)） |
