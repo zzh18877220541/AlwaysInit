@@ -5,7 +5,7 @@
 ## 不可逾越的红线
 
 - **I/O 安全**：禁止对 `runs/`、共享大目录或大型资产库根目录执行全盘递归扫描；详见 [rules/io-and-network.md](rules/io-and-network.md)。
-- **直连下载**：任何下载不得走用户 Clash 代理，下载前清代理环境变量，无法确认直连则停止；详见 [rules/io-and-network.md](rules/io-and-network.md)。
+- 所有来源均可按需使用现有本地代理。**只有大量下载模型必须直连**，直连检查见 [rules/io-and-network.md](rules/io-and-network.md)。
 - **`code/` 受限**：未经用户明确允许，不得将新代码归入 `code/`；详见 [rules/docs-and-migration.md](rules/docs-and-migration.md)。
 - **现场保护**：已有结果、他人任务与并行未提交改动受保护，禁止 `reset --hard` 或无确认清理。
 
@@ -34,6 +34,6 @@
 | 并行 Worktree 与原子提交细则 | [rules/git-worktree.md](rules/git-worktree.md) |
 | 静态门禁、单测/闭环与独立 Loop Review | [review](.agents/skills/review/SKILL.md)（铁律摘要见 [rules/independent-review.md](rules/independent-review.md)） |
 | `human/` 简版写法、`code/` 边界与迁移包 | [rules/docs-and-migration.md](rules/docs-and-migration.md) |
-| I/O 禁扫范围与直连下载检查 | [rules/io-and-network.md](rules/io-and-network.md) |
+| I/O 禁扫范围与网络下载代理规则 | [rules/io-and-network.md](rules/io-and-network.md) |
 | 模型特定行为纠偏（仅按自身模型读取） | [rules/models/README.md](rules/models/README.md)（Gemini 自动读 `GEMINI.md`；Claude 自动读 `CLAUDE.md`；Codex/GPT 读 [codex.md](rules/models/codex.md)） |
 | 跨模型双向互补协作（Neon ↔ Astra） | [rules/models/cross-model-collab.md](rules/models/cross-model-collab.md) |
