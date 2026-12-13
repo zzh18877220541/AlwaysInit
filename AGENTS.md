@@ -32,7 +32,8 @@
 | 迁入新环境或接入站点能力 | [adapter-implementation](.agents/skills/adapter-implementation/SKILL.md) |
 | 写代码、重构、系统性能优化 | [code-taste](.agents/skills/code-taste/SKILL.md) |
 | 并行 Worktree 与原子提交细则 | [rules/git-worktree.md](rules/git-worktree.md) |
-| 独立整体代码 Review 清单与回执 | [rules/independent-review.md](rules/independent-review.md) |
+| 静态门禁、单测/闭环与独立 Loop Review | [review](.agents/skills/review/SKILL.md)（铁律摘要见 [rules/independent-review.md](rules/independent-review.md)） |
 | `human/` 简版写法、`code/` 边界与迁移包 | [rules/docs-and-migration.md](rules/docs-and-migration.md) |
 | I/O 禁扫范围与直连下载检查 | [rules/io-and-network.md](rules/io-and-network.md) |
 | 模型特定行为纠偏（仅按自身模型读取） | [rules/models/README.md](rules/models/README.md)（Gemini 自动读 `GEMINI.md`；Claude 自动读 `CLAUDE.md`；Codex/GPT 读 [codex.md](rules/models/codex.md)） |
+| 跨模型双向互补协作（Neon ↔ Astra） | [rules/models/cross-model-collab.md](rules/models/cross-model-collab.md) |

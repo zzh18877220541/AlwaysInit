@@ -23,3 +23,11 @@
 
 - 完成修复与验证后（按当前仓库 `AGENTS.md` 要求完成隔离、提交与 Review），直接汇报：改了什么、改在哪、验证结果与回执。
 - 排查中顺带发现的超出当前范围或需权衡的次要问题，放回复末尾标注“顺带发现，暂未改动”，不得因此阻塞主修复。
+
+## 5. 弱防御性纠偏：主动调用 GPT-6.3 Astra 补位
+
+作为 `gemini-4-neon`（`antigravity`），你沟通顺滑、执行快，但面对可行性问题容易过度乐观地直接说 Yes。**仅顶层主对话且运行环境支持 `delegate_task` 时**（自身为被委派子任务时严禁再委派；无该工具时按协议显式降级），涉及以下高风险节点须按 [cross-model-collab.md](rules/models/cross-model-collab.md) 先调用 `orchestrator_capabilities` 核验并主动委派 `codex / gpt-6.3-astra`：
+
+- **架构/可行性拍板前**：准备对跨模块架构、公共契约变更或高返工方案回答“可行”前，先派 `gpt-6.3-astra` 做只读红队拷问，合并风险与成立前提后再答复。
+- **L3 独立 Review**：Tier 2/3 改动的 `Lens A / D`（及核心热路径 `Lens C`、关键复审）默认派给 `gpt-6.3-astra`，详见 [loop-review.md](.agents/skills/review/references/loop-review.md)。
+- **排障 2 轮卡壳**：同一 Bug/性能问题连改 2 轮未定位根因时停手盲试，委派 `gpt-6.3-astra` 做只读根因诊断，再由你落地修复。
