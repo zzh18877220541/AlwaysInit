@@ -29,12 +29,12 @@
 | **Tier 2 / 3 `Lens B`（代码品味与地基）** | `antigravity / gemini-4-neon` | 分层、命名、文档跟随等规则清晰项由 Neon 并行覆盖 |
 | **Tier 3 `Lens C`（性能与系统瓶颈）** | 核心热路径 `codex / gpt-6.3-astra`；常规数据核查 `antigravity / gemini-4-neon` | 按风险选配 |
 | **Tier 3 `Lens D`（对抗性红队）** | `codex / gpt-6.3-astra` | 专职唱反调与边界攻防 |
-| **Round 2~3 单兵复审** | R1 含 `Blocking / High / Suspected` → `codex / gpt-6.3-astra`；其余 → `antigravity / gemini-4-neon` | 仅核查台账未闭环项（含 `Verified-Safe` 证伪证据）与新退化 |
+| **Round 2~3 单兵复审** | 历轮累计存在任一 `Blocking / High / Suspected`（含 R2 延后 `Lens D` 新检出项） → `codex / gpt-6.3-astra`；其余 → `antigravity / gemini-4-neon` | 仅核查台账未闭环项（含修复与 `Verified-Safe` 证伪证据）与新退化 |
 
 - **Astra 主导外包场景**：若由 `gpt-6.3-astra` 制定规格并委派 `gemini-4-neon` 执行实现：
-  - **Tier 2 且终审过程 Astra 未直接修改代码**：Astra 须严格按 `Lens A` 审查卡通读完整模块终审并产出台账，在回执 L3 栏显式标注 `Astra 规格终审 / Neon 实现`（不再额外派同模型 `Lens A`，按需仍可派独立 `Lens B`）；
+  - **Tier 2 且终审过程 Astra 未直接修改代码**：Astra 须严格按 `Lens A` 审查卡通读完整模块终审并产出台账，在回执 L3 栏显式标注 `Astra 规格终审 / Neon 实现`（不再额外派同模型 `Lens A`；`Lens B` 按第 1 节条件：修 Bug/重构/跨模块必选，其余按需）；
   - **Tier 3 / 跨模块架构变更 / Astra 终审后亲自修改了代码**：**禁止豁免**，必须派发独立只读 Reviewer 子代理（不继承主对话上下文）复核架构假设或补丁。
-- **不可用降级**：跨 Provider 不可用时，L3 优先降级为**本机原生同模型独立只读子代理**（回执如实标注实际模型与降级原因），禁止静默替换未约定模型；若连独立子代理也不可用，按 [review/SKILL.md](../SKILL.md) 显式声明未执行独立子代理 Review。
+- **跨模型调用铁律与有限降级**：凡路由至 `codex / gpt-6.3-astra` 的视角，须按可用入口依次各核验 1 次（Antigravity 下优先 `call_mcp_tool(ServerName="t3-code", ToolName="...")`，无 MCP 但存在 `T3_ACP_MCP_NODE` 时走 `acp-mcp-call`），**严禁用原生 `invoke_subagent` 冒充 Astra**。仅当可用入口全缺失、核验不可用或 `delegate_task` 派发报错失败时，立即停止重试并降级：L3 优先降级为**本机原生同模型独立只读子代理**（回执如实标注实际模型与降级原因），禁止静默替换未约定模型；若连独立子代理也不可用，按 [review/SKILL.md](../SKILL.md) 显式声明未执行独立子代理 Review。
 
 ---
 
@@ -44,8 +44,8 @@
 2. **同轮并发、严格限量**：Round 1 选定视角必须**一次性并行派发**（禁止串行一个个拉）；数量硬上限：**Tier 1 = 1；Tier 2 = 1~2；Tier 3 = 2~3**。
 3. **不继承作者辩护、自主划界**：主 Agent 派发 prompt 只给**任务目标、仓库/分支、L1/L2 结果（性能任务附硬件与实测日志）以及对应审查卡路径**，让子代理自行从 `git diff --stat` 起步通读完整模块与上下游；严格遵守 [io-and-network.md](../../../../rules/io-and-network.md)。
 4. **标准派发 Prompt 骨架**：
-   > 你是独立只读 Reviewer。请先完整读取 `<审查卡路径>`，严格按其中的铁律、Checklist 与输出模板审查 `<repo>`（分支 `<branch>`）的当前改动。任务目标：`<一句话目标>`；L1/L2 结果：`<摘要>`。
-   > *(注：Tier 1 轻量审查与 R2~R3 单兵复审不拆独立审查卡，直接传入核查目标/未闭环台账，并保留只读与严禁嵌套子代理铁律。)*
+   > 你是独立只读 Reviewer（无写权限，严禁再调用 `delegate_task` 或启动任何下级子代理）。请先完整读取 `<审查卡路径>`，严格按其中的铁律、Checklist 与输出模板审查 `<repo>`（分支 `<branch>`）的当前改动。任务目标：`<一句话目标>`；L1/L2 结果：`<摘要>`。
+   > *(注：Tier 1 轻量审查与 R2~R3 单兵复审不拆独立审查卡，直接传入核查目标/未闭环台账，并保留只读与严禁再委派/嵌套子代理铁律。)*
 
 ---
 

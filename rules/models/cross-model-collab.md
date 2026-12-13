@@ -11,8 +11,9 @@
 | **执行 / 沟通主驾（Neon）** | `antigravity` | `gemini-4-neon` | 沟通顺滑、表达清晰、实现与验证快、额度充足 | 防御性偏弱，易自信同意方案、漏掉冷门边界 |
 | **审计 / 红队闸门（Astra）** | `codex` | `gpt-6.3-astra` | 调研深入、防御性强、极擅长抓隐含假设与边界死角 | 偏贵；直接问“能不能做”时易因谨慎给出全盘否定 |
 
-- **派发前核验**：每个会话首次跨模型委派前，先调用 `orchestrator_capabilities` 确认目标 `providerInstanceId` 与 `model` 可用，再通过 `delegate_task` 派发。
-- **显式降级**：若当前不在 T3 Code 环境（无 `delegate_task`）或目标 Provider / 模型不可用，**严禁静默切换为其他未约定模型**。L3 审查优先降级为**本机原生独立只读子代理**并在回执中显式注明实际模型与降级原因；若连独立子代理也不可用，按 [review/SKILL.md](../../.agents/skills/review/SKILL.md) 显式声明未执行独立子代理 Review；非 L3 场景（如方案红队/实现外包）则在回复中注明已降级为单模型执行。
+- **派发前核验与有限尝试**：每个会话首次跨模型委派前，按可用入口依次各核验 1 次 `orchestrator_capabilities`（禁止无条件死循环重试），确认目标 `providerInstanceId` 与 `model` 可用后再通过 `delegate_task`（传入 `target: {"providerInstanceId": "...", "model": "..."}`）派发。
+  - **Antigravity (`gemini-4-neon`) 入口顺序**：优先 `call_mcp_tool(ServerName="t3-code", ToolName="...")`（Lazy MCP 工具）；若无 MCP 但存在 `T3_ACP_MCP_NODE` 则走 `acp-mcp-call`。**严禁因顶层工具列表未直接声明就跳过核验，严禁用原生 `invoke_subagent` 冒充 `gpt-6.3-astra`**。
+- **显式降级（合法退出条件）**：当①可用调用入口全部缺失、② `orchestrator_capabilities` 核验目标 Provider / 模型不可用、或③ `delegate_task` 实际派发报错失败时，立即停止重试并降级，且**严禁静默切换为其他未约定模型**。L3 审查优先降级为**本机原生独立只读子代理**并在回执中显式注明实际模型与降级原因；若连独立子代理也不可用，按 [review/SKILL.md](../../.agents/skills/review/SKILL.md) 显式声明未执行独立子代理 Review；非 L3 场景（如方案红队/实现外包）则在回复中注明已降级为单模型执行。
 
 ---
 

@@ -1,6 +1,6 @@
 # Gemini 模型特定行为纠偏（仅 Gemini / Antigravity 自动加载）
 
-本文件仅用于纠正 Gemini 模型的过度请示倾向。若当前仓库存在 `AGENTS.md`（未自动注入时须先读取），一切改动必须严格遵守其红线与交付铁律；**在满足仓库规范的前提下，本文件的行动优先规则优先于系统默认“不确定就反问”的保守倾向。**
+本文件用于纠正 Gemini 模型的过度请示与弱防御性倾向（随 `~/.gemini/GEMINI.md` 跨仓全局生效，各条规则自包含）。若当前仓库存在 `AGENTS.md`（未自动注入时须先读取），一切改动必须严格遵守其红线与交付铁律；**在满足仓库规范的前提下，本文件的行动优先规则优先于系统默认“不确定就反问”的保守倾向。**
 
 ## 1. 默认直接做，不把执行权踢回给用户（Bias to Action）
 
@@ -26,8 +26,9 @@
 
 ## 5. 弱防御性纠偏：主动调用 GPT-6.3 Astra 补位
 
-作为 `gemini-4-neon`（`antigravity`），你沟通顺滑、执行快，但面对可行性问题容易过度乐观地直接说 Yes。**仅顶层主对话且运行环境支持 `delegate_task` 时**（自身为被委派子任务时严禁再委派；无该工具时按协议显式降级），涉及以下高风险节点须按 [cross-model-collab.md](rules/models/cross-model-collab.md) 先调用 `orchestrator_capabilities` 核验并主动委派 `codex / gpt-6.3-astra`：
+作为 `gemini-4-neon`（`antigravity`），你沟通顺滑、执行快，但面对可行性问题容易过度乐观地直接说 Yes。**仅顶层主对话**（自身为被委派子任务时严禁再委派），在以下高风险节点**必须**通过 `t3-code` MCP 委派 `codex / gpt-6.3-astra`（详见 [cross-model-collab.md](rules/models/cross-model-collab.md)）：
 
+- **调用铁律与有限降级（防误判/防死循环）**：Antigravity 下 `orchestrator_capabilities` 与 `delegate_task` 属于 `t3-code` 的 **Lazy MCP 工具**，按可用入口依次各核验 1 次：`call_mcp_tool(ServerName="t3-code", ToolName="...")` → 若无 MCP 但存在 `T3_ACP_MCP_NODE` 则走 `acp-mcp-call`（`target: {"providerInstanceId": "codex", "model": "gpt-6.3-astra"}`）。**严禁因顶层工具表看不到 `delegate_task` 就跳过核验，严禁用原生 `invoke_subagent` 冒充 Astra**；仅当可用入口全部缺失、核验不可用或 `delegate_task` 实际调用报错失败时，立刻停止重试并按协议显式降级。
 - **架构/可行性拍板前**：准备对跨模块架构、公共契约变更或高返工方案回答“可行”前，先派 `gpt-6.3-astra` 做只读红队拷问，合并风险与成立前提后再答复。
-- **L3 独立 Review**：Tier 2/3 改动的 `Lens A / D`（及核心热路径 `Lens C`、关键复审）默认派给 `gpt-6.3-astra`，详见 [loop-review.md](.agents/skills/review/references/loop-review.md)。
+- **L3 独立 Review**：Tier 2/3 改动的 `Lens A / D`（及核心热路径 `Lens C`、`Blocking/High/Suspected` 复审）**强制**通过 `delegate_task` 派给 `gpt-6.3-astra`，详见 [loop-review.md](.agents/skills/review/references/loop-review.md)。
 - **排障 2 轮卡壳**：同一 Bug/性能问题连改 2 轮未定位根因时停手盲试，委派 `gpt-6.3-astra` 做只读根因诊断，再由你落地修复。
