@@ -36,4 +36,4 @@
 | `human/` 简版写法、`code/` 边界与迁移包 | [rules/docs-and-migration.md](rules/docs-and-migration.md) |
 | I/O 禁扫范围与网络下载代理规则 | [rules/io-and-network.md](rules/io-and-network.md) |
 | 模型特定行为纠偏（仅按自身模型读取） | [rules/models/README.md](rules/models/README.md)（Gemini 自动读 `GEMINI.md`；Claude 自动读 `CLAUDE.md`；Codex/GPT 读 [codex.md](rules/models/codex.md)） |
-| 跨模型委派、等待回收与子代理复用（Neon ↔ Astra） | [rules/models/cross-model-collab.md](rules/models/cross-model-collab.md) |
+| 按主对话模型分工、等待回收与子代理复用 | [rules/models/cross-model-collab.md](rules/models/cross-model-collab.md) |

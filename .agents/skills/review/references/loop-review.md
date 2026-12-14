@@ -16,9 +16,12 @@
 - **Tier 1（轻量文档/小配置/独立脚本）**：仅派 1 个只读 Reviewer 核查规范一致性、相对链接/字段契约与明显逻辑/红线疏漏，不拆多视角。
 - **视角组合在 Round 1 定下，之后每轮不变**（每轮并发 ≤ 3 路）：高风险 Tier 3 在 Round 1 直接选 `Lens A + B + D`（性能链路为 `A + B + C`）。唯一例外（仅 Tier 3）：Round 1 暴露多处地基缺陷且组合不足 3 路时，可从 Round 2 起追加 `Lens D`，此后各轮保留；组合已满 3 路（如性能链路 `A + B + C`）时不追加，在回执注明。
 
-### 1.1 默认模型路由（`gemini-4-neon` ↔ `gpt-6.3-astra`）
+### 1.1 按主对话选择审查模型
 
-当运行环境支持跨 Provider 委派（经 `orchestrator_capabilities` 确认可用）时，按 [cross-model-collab.md](../../../../rules/models/cross-model-collab.md) 路由 L3 子代理模型：
+按 [协作协议 §2](../../../../rules/models/cross-model-collab.md) 确定主对话模型。审查档位、视角数量、各轮盲审和验收标准保持不变。
+
+- **Astra 主导**：Tier 1 和所有 Lens 均使用独立只读的 `gpt-6.3-astra`。优先用明确继承该模型且不继承对话的原生子代理（`fork_turns="none"`），或通过 T3 指定 `codex / gpt-6.3-astra`。没有可用 Astra 审查者时按 [独立审查规则](../../../../rules/independent-review.md) 处理，不得自审或改派其他模型。
+- **Neon 主导**：保留下表的原有分工。其他模型主导时沿用原有默认表。
 
 | 档位 / 视角 | 默认模型（`providerInstanceId / model`） | 说明 |
 | --- | --- | --- |
@@ -31,7 +34,6 @@
 - **各轮模型不变**：Round 2~3 每个视角沿用 Round 1 的模型，重新派发。
 
 - **派发、等待、复用与降级**：核验、effort 选择（审查默认 `high`）、派发后的等待方式与 3 条降级条件，统一遵循 [cross-model-collab.md](../../../../rules/models/cross-model-collab.md) §3~§5。并发槽位不足时允许按视角分批执行并在回执留痕。
-- 外包实现场景下作者的规格终审不能替代独立 Reviewer，见 [independent-review.md](../../../../rules/independent-review.md) 第 1 条。
 
 ---
 
