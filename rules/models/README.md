@@ -13,7 +13,8 @@
 
 ### 独立审查
 
-- **Neon 及其他非 Astra 主对话**沿用[独立审查规则](../independent-review.md)和 [review](../../.agents/skills/review/SKILL.md)，按档位完成验证、Loop Review 与回执。
+- **Neon 及其他非 Astra 主对话**仅在本任务实际新增、修改或删除代码时，按[独立审查规则](../independent-review.md)和 [review](../../.agents/skills/review/SKILL.md) 分级审查。以本任务的改动为准，忽略其他任务的未提交代码。
+- 源码、测试、脚本和配置中实际执行的命令或逻辑属于代码。纯文档、规范、注释、示例文字、参数配置、数据、资产和运行记录只做适用的验证，不派 Reviewer、不附审查回执。混合改动按代码部分定级，相关文档随代码核对。
 - **Astra 主对话**仅在用户明确要求相应审查流程时启用。执行 Git 规则、`code-taste`、测试或故障排查均不自动启用。
 
 > 后续若接入新模型：客户端支持专属根文件时，沿用“专属根文件 = 单一事实来源”；仅读 `AGENTS.md` 时，在 `rules/models/<model>.md` 新增并在 `AGENTS.md` 路由表登记。

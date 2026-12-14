@@ -13,7 +13,7 @@
 | **Lens C（性能与系统瓶颈）** | [performance.md](../lenses/performance.md) | 按需：训练、评测、采集/预处理、渲染/仿真、重型批处理或性能优化 |
 | **Lens D（对抗性红队）** | [adversarial.md](../lenses/adversarial.md) | 可选：仅 Tier 3，高风险时启用，或 Round 1 暴露多处地基缺陷时追加 |
 
-- **Tier 1（轻量文档/小配置/独立脚本）**：仅派 1 个只读 Reviewer 核查规范一致性、相对链接/字段契约与明显逻辑/红线疏漏，不拆多视角。
+- **Tier 1（低风险独立工具脚本）**：仅派 1 个只读 Reviewer 核查脚本逻辑、输入输出契约、异常处理和冒烟结果，不拆多视角。
 - **视角组合在 Round 1 定下，之后每轮不变**（每轮并发 ≤ 3 路）：高风险 Tier 3 在 Round 1 直接选 `Lens A + B + D`（性能链路为 `A + B + C`）。唯一例外（仅 Tier 3）：Round 1 暴露多处地基缺陷且组合不足 3 路时，可从 Round 2 起追加 `Lens D`，此后各轮保留；组合已满 3 路（如性能链路 `A + B + C`）时不追加，在回执注明。
 
 ### 1.1 审查模型
@@ -22,7 +22,7 @@
 
 | 档位 / 视角 | 默认模型（`providerInstanceId / model`） | 说明 |
 | --- | --- | --- |
-| **Tier 1 轻量审查** | `antigravity / gemini-4-neon` | 文档、小配置、独立脚本由 Neon 独立只读子代理完成 |
+| **Tier 1 轻量审查** | `antigravity / gemini-4-neon` | 独立工具脚本由 Neon 独立只读子代理审查 |
 | **Tier 2 / 3 `Lens A`（正确性与边界）** | `codex / gpt-6.3-astra` | 利用 Astra 高防御性深挖边界条件与隐含假设 |
 | **Tier 2 / 3 `Lens B`（代码品味与地基）** | `antigravity / gemini-4-neon` | 分层、命名、文档跟随等规则清晰项由 Neon 并行覆盖 |
 | **Tier 3 `Lens C`（性能与系统瓶颈）** | 核心热路径 `codex / gpt-6.3-astra`；常规数据核查 `antigravity / gemini-4-neon` | 按风险选配 |

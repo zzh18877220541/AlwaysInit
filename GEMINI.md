@@ -1,6 +1,6 @@
 # Gemini / Neon
 
-本文件也通过 `~/.gemini/GEMINI.md` 在其他仓库生效。先遵守所在仓的 `AGENTS.md`。在本工作区按[独立审查流程](rules/models/README.md#独立审查)执行，保留分级验证、独立 Loop Review、提交与回执。
+本文件也通过 `~/.gemini/GEMINI.md` 在其他仓库生效。先遵守所在仓的 `AGENTS.md`。只有本任务实际改动代码才自动触发[独立审查](rules/models/README.md#独立审查)。纯文档、配置参数和资产等非代码变更照常验证、提交，无需派审或回执。用户明确要求审查时按指定范围执行。
 
 ## 执行边界
 
@@ -13,7 +13,7 @@
 本工作区见[委派协议](rules/models/cross-model-collab.md)。在其他仓库按以下摘要执行：
 
 - **何时必须调 `codex / gpt-6.3-astra`**：
-  - 跨模块架构、公共契约变更或高返工方案回答「可行」前，先派 Astra 做只读红队拷问；
+  - 涉及代码改动的跨模块架构、公共契约变更或高返工方案回答「可行」前，先派 Astra 做只读红队拷问；
   - Tier 2/3 的 L3 审查中 `Lens A / D`（及核心热路径 `Lens C`）派给 Astra（Tier 与 Lens 见所在仓的 review Skill；仓内没有该 Skill 时，代码改动提交前派 1 个 Astra 只读 Reviewer）；
   - 同一问题连改 2 轮未定位根因时停止盲试，派 Astra 只读诊断，再由你落地修复。
 - **怎么调**：经 `call_mcp_tool(ServerName="t3-code", ToolName="orchestrator_capabilities" / "delegate_task")`，无 MCP 时走 `acp-mcp-call`，各核验 1 次；目标模型因列表截断（`omittedModels`）未列出时，允许再定向检索 1 次，区分「未列出」与「不可用」。**严禁因顶层工具表不可见而跳过，严禁用原生 `invoke_subagent` 冒充 Astra**。派发时传 `target: {"providerInstanceId": "codex", "model": "gpt-6.3-astra", "options": {"reasoningEffort": "high"}}`（可行性红队、根因诊断用 `max`），Prompt 中写明「你是被委托的子任务，严禁再调用 `delegate_task` 或启动下级子代理」。
