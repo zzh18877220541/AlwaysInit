@@ -13,7 +13,7 @@
 
 - **Worktree 隔离并行**：同仓多任务并行时用独立 `git worktree` + 独立分支，禁止在脏主工作树混改；详见 [rules/git-worktree.md](rules/git-worktree.md)。
 - **小步原子 Commit**：逻辑单元通过门禁、单测与独立 Review 后立即精确暂存并提交，多仓分仓提交；详见 [rules/git-worktree.md](rules/git-worktree.md)。
-- **默认强制独立 Reviewer**：执行者 ≠ 审计者；任何实质性产出在提交与交付前，主动派发独立只读 Reviewer 子代理对整体代码进行审查（非仅审 diff），排查疏漏、Bug、正确性与效率问题并闭环阻断/高风险项，回复附卫生与 Review 回执；详见 [rules/independent-review.md](rules/independent-review.md)。
+- **默认强制独立 Reviewer**：执行者 ≠ 审计者；任何实质性产出在提交与交付前，主动派发独立只读 Reviewer 子代理对整体代码进行审查（非仅审 diff），排查疏漏、Bug、正确性与效率问题并闭环阻断/高风险项，回复附 Review 回执；详见 [rules/independent-review.md](rules/independent-review.md)。
 
 ## 目录分工
 

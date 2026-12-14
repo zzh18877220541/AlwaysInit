@@ -9,7 +9,7 @@
 | Gemini / Antigravity / Gemini CLI | Antigravity 自动叠加 `AGENTS.md` + `GEMINI.md`；Gemini CLI 需在 `~/.gemini/settings.json` 配 `"context": {"fileName": ["AGENTS.md", "GEMINI.md"]}` | [GEMINI.md](../../GEMINI.md) | 否（无需加载对应纠偏文件） |
 | Claude Code | 客户端自动加载根目录 `CLAUDE.md`（顶部 `@AGENTS.md` 继承通用宪法） | [CLAUDE.md](../../CLAUDE.md) | 否（无需加载对应纠偏文件） |
 | Codex / GPT（无独立根文件名的客户端） | 通过 `AGENTS.md` 路由表按自身模型按需读取 | [codex.md](codex.md) | 否（其他模型忽略该行） |
-| 跨模型双向互补协作（`gemini-4-neon` ↔ `gpt-6.3-astra`） | 各模型专属文件按触发条件引用，或经 `AGENTS.md` 路由读取 | [cross-model-collab.md](cross-model-collab.md) | 仅在触发跨模型委派时按需读取 |
+| 跨模型委派、等待回收与子代理复用（`gemini-4-neon` ↔ `gpt-6.3-astra`） | 各模型专属文件按触发条件引用，或经 `AGENTS.md` 路由读取 | [cross-model-collab.md](cross-model-collab.md) | 仅在触发跨模型委派时按需读取 |
 
 > 后续若接入新模型：客户端支持专属根文件时，沿用“专属根文件 = 单一事实来源”；仅读 `AGENTS.md` 时，在 `rules/models/<model>.md` 新增并在 `AGENTS.md` 路由表登记。
 
