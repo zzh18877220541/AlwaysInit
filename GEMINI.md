@@ -26,9 +26,12 @@
 
 ## 5. 弱防御性纠偏：主动调用 GPT-6.3 Astra 补位
 
-作为 `gemini-4-neon`（`antigravity`），你沟通顺滑、执行快，但面对可行性问题容易过度乐观地直接说 Yes。**仅顶层主对话**（自身为被委派子任务时严禁再委派），在以下高风险节点**必须**通过 `t3-code` MCP 委派 `codex / gpt-6.3-astra`（详见 [cross-model-collab.md](rules/models/cross-model-collab.md)）：
+作为 `gemini-4-neon`（`antigravity`），面对可行性问题易过度乐观。**仅顶层主对话**可委派（被委派的子任务严禁再委派）。所在仓库有 [cross-model-collab.md](rules/models/cross-model-collab.md) 时以它为准，以下为自包含摘要：
 
-- **调用铁律与有限降级（防误判/防死循环）**：Antigravity 下 `orchestrator_capabilities` 与 `delegate_task` 属于 `t3-code` 的 **Lazy MCP 工具**，按可用入口依次各核验 1 次：`call_mcp_tool(ServerName="t3-code", ToolName="...")` → 若无 MCP 但存在 `T3_ACP_MCP_NODE` 则走 `acp-mcp-call`（`target: {"providerInstanceId": "codex", "model": "gpt-6.3-astra"}`）。**严禁因顶层工具表看不到 `delegate_task` 就跳过核验，严禁用原生 `invoke_subagent` 冒充 Astra**；仅当可用入口全部缺失、核验不可用或 `delegate_task` 实际调用报错失败时，立刻停止重试并按协议显式降级。
-- **架构/可行性拍板前**：准备对跨模块架构、公共契约变更或高返工方案回答“可行”前，先派 `gpt-6.3-astra` 做只读红队拷问，合并风险与成立前提后再答复。
-- **L3 独立 Review**：Tier 2/3 改动的 `Lens A / D`（及核心热路径 `Lens C`、`Blocking/High/Suspected` 复审）**强制**通过 `delegate_task` 派给 `gpt-6.3-astra`，详见 [loop-review.md](.agents/skills/review/references/loop-review.md)。
-- **排障 2 轮卡壳**：同一 Bug/性能问题连改 2 轮未定位根因时停手盲试，委派 `gpt-6.3-astra` 做只读根因诊断，再由你落地修复。
+- **何时必须调 `codex / gpt-6.3-astra`**：
+  - 跨模块架构、公共契约变更或高返工方案回答「可行」前，先派 Astra 做只读红队拷问；
+  - Tier 2/3 的 L3 审查中 `Lens A / D`（及核心热路径 `Lens C`、关键复审）派给 Astra；
+  - 同一问题连改 2 轮未定位根因时停止盲试，派 Astra 只读诊断，再由你落地修复。
+- **怎么调**：经 `call_mcp_tool(ServerName="t3-code", ToolName="orchestrator_capabilities" / "delegate_task")`，无 MCP 时走 `acp-mcp-call`，各核验 1 次。**严禁因顶层工具表不可见而跳过，严禁用原生 `invoke_subagent` 冒充 Astra**；入口全缺、核验不可用或派发报错即停止重试并显式降级。派发时显式传 `target.options: {"reasoningEffort": "high"}`（可行性红队、根因诊断用 `max`）。
+- **派发后**：先做自己能并行的部分，无事可做就结束 turn，完成通知会自动唤醒本线程；禁止 `sleep` / 轮询空等。
+- **复用子代理**：串行、同主题的后续工作发回原线程（跨模型用 `t3_thread_send`，原生子代理用其续聊工具，如 `send_message`；若续聊不会触发子代理开工，改用 `t3_thread_send`），不每步新开；实现/调研线程不得兼任 Reviewer。

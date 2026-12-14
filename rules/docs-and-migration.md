@@ -3,7 +3,7 @@
 ## 1. `code/` 受限目录规则
 
 - `code/` 仅放用户明确允许纳入的组件代码；不同上游才需要独立代码根。
-- 未获明确允许时，不得把新写、修改、复制或下载的代码归入 `code/`；先在任务对应的原仓库或获准位置工作。不能确定某处是否获准时，先询问用户。此规则不授权移动或删除已有文件。
+- **新增/迁入组件**归入 `code/` 必须先获用户明确允许；**已获准纳入的 `code/<仓>/`** 在当前任务范围内可正常开发与修改（遵守对应仓级 `AGENTS.md` 与 `git-worktree.md`）。不能确定某目录是否已获准时，先询问用户；此规则不授权移动或删除已有组件。
 
 ## 2. 给人看的文档（`human/`）
 
@@ -15,10 +15,10 @@
 
 - 运行和清理服从现场权限；已有结果和他人任务受保护。
 - 评测完成度及可比性以规格、实际运行收据和结果为准。
-- 完整 checkpoint 按 run 的预算和引用关系保留；`.scratch/` 随时可清理，用于结论和交接的证据必须放到稳定位置。
+- 完整 checkpoint 按 run 的预算和引用关系保留；`.scratch/` 仅允许自动清理**本任务自建、已结束且无保留引用**的临时文件（其他会话的暂存文件受现场保护），用于结论和交接的证据必须放到稳定位置。
 - 凭据由执行环境注入，严禁将密钥/Token 写入配置、代码或工作区文档。
 
 ## 4. 跨机迁移包清单
 
-- 迁移包明选：`.gitignore`、`AGENTS.md`、`GEMINI.md`、`CLAUDE.md`、`interfaces.md`、`verify_run.py`、`rules/`（含 `rules/models/`）、`.agents/skills/` 和审核过的 `workspace/` 文件。
+- 迁移包明选：`.gitignore`、`AGENTS.md`、`GEMINI.md`、`CLAUDE.md`、`interfaces.md`、`verify_run.py`、`tests/test_verify_run.py`、`rules/`（含 `rules/models/`）、`.agents/skills/` 和审核过的 `workspace/` 文件。
 - 打包前检查文件内容与所有相对链接目标有效。

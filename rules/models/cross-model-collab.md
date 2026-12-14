@@ -1,56 +1,83 @@
-# 跨模型双向互补协作协议（Gemini 4 Neon ↔ GPT-6.3 Astra）
+# 跨模型协作协议（Gemini 4 Neon ↔ GPT-6.3 Astra）
 
-本协议为 AlwaysInit 跨模型协作的单一事实来源，供 [GEMINI.md](../../GEMINI.md)、[codex.md](codex.md) 与 [L3 Loop Review](../../.agents/skills/review/references/loop-review.md) 共同引用。目标：**让每个模型在自然工作流中主动识别自身短板，通过跨 Provider 委派调用对方能力补位**。
+本文件是跨模型委派、等待回收与子代理复用的**唯一出处**。[GEMINI.md](../../GEMINI.md)、[codex.md](codex.md) 只写各自模型的行为纠偏并链接到这里；L3 审查的视角选配与模型路由见 [loop-review.md](../../.agents/skills/review/references/loop-review.md)；「执行者 ≠ 审计者」最低红线见 [independent-review.md](../independent-review.md)。
 
 ---
 
-## 1. 精确模型标识与环境前提（T3 Code）
+## 1. 角色与标识
 
-| 角色定位 | `providerInstanceId` | `model` | 核心长板 | 典型短板 |
+| 模型 | `providerInstanceId` / `model` | effort 参数 | 长板 | 短板 |
 | --- | --- | --- | --- | --- |
-| **执行 / 沟通主驾（Neon）** | `antigravity` | `gemini-4-neon` | 沟通顺滑、表达清晰、实现与验证快、额度充足 | 防御性偏弱，易自信同意方案、漏掉冷门边界 |
-| **审计 / 红队闸门（Astra）** | `codex` | `gpt-6.3-astra` | 调研深入、防御性强、极擅长抓隐含假设与边界死角 | 偏贵；直接问“能不能做”时易因谨慎给出全盘否定 |
+| **Astra**（审计 / 红队 / 方案把关） | `codex` / `gpt-6.3-astra` | `reasoningEffort` | 调研深入、防御性强，善抓隐含假设与边界死角 | 贵且慢；直接问「能不能做」易全盘否定；易滥开子代理、`sleep` 空等 |
+| **Neon**（执行 / 起草） | `antigravity` / `gemini-4-neon` | `thought_level` | 表达清晰、实现与验证快、额度充足 | 防御性弱，易自信同意方案、漏掉冷门边界 |
 
-- **派发前核验与有限尝试**：每个会话首次跨模型委派前，按可用入口依次各核验 1 次 `orchestrator_capabilities`（禁止无条件死循环重试），确认目标 `providerInstanceId` 与 `model` 可用后再通过 `delegate_task`（传入 `target: {"providerInstanceId": "...", "model": "..."}`）派发。
-  - **Antigravity (`gemini-4-neon`) 入口顺序**：优先 `call_mcp_tool(ServerName="t3-code", ToolName="...")`（Lazy MCP 工具）；若无 MCP 但存在 `T3_ACP_MCP_NODE` 则走 `acp-mcp-call`。**严禁因顶层工具列表未直接声明就跳过核验，严禁用原生 `invoke_subagent` 冒充 `gpt-6.3-astra`**。
-- **显式降级（合法退出条件）**：当①可用调用入口全部缺失、② `orchestrator_capabilities` 核验目标 Provider / 模型不可用、或③ `delegate_task` 实际派发报错失败时，立即停止重试并降级，且**严禁静默切换为其他未约定模型**。L3 审查优先降级为**本机原生独立只读子代理**并在回执中显式注明实际模型与降级原因；若连独立子代理也不可用，按 [review/SKILL.md](../../.agents/skills/review/SKILL.md) 显式声明未执行独立子代理 Review；非 L3 场景（如方案红队/实现外包）则在回复中注明已降级为单模型执行。
+- **总负责人**：谁承接用户当前对话，谁就统一整合、验证与交付；子任务只向它汇报。
+- **单跳上限**：跨模型委派最大深度 = 1。每个派发 Prompt 必须写明「你是被委托的子执行者/审查者，严禁再调用 `delegate_task` 或启动任何下级子代理」。
 
 ---
 
-## 2. 双向自调用触发矩阵
+## 2. 何时委派
 
-### 2.1 `gemini-4-neon` → 主动调用 `gpt-6.3-astra`
+### 2.1 Neon → Astra
 
-| 触发场景 | 具体条件 | 委派动作 |
+| 场景 | 条件 | 动作 |
 | --- | --- | --- |
-| **架构 / 可行性反方红队** | 用户询问方案/架构是否可行，且涉及跨模块设计、公共契约变更、核心训练/仿真链路或高返工成本，Neon 准备给出肯定结论前 | 派发 `codex / gpt-6.3-astra`（只读）做可行性拷问，合并「原方案 + Astra 风险清单 + 修正结论」后再答复 |
-| **L3 独立只读 Review** | Tier 2 / Tier 3 代码改动通过 L1 + L2 后 | 按 [loop-review.md](../../.agents/skills/review/references/loop-review.md) 将 `Lens A / D`（及核心热路径 `Lens C`、关键复审）派给 `gpt-6.3-astra` |
-| **排障 2 轮卡壳熔断** | 同一 Bug 或性能瓶颈连改 2 轮仍未定位根因 | 暂停盲试，打包复现现象、日志与关键路径交由 `gpt-6.3-astra` 只读根因诊断，拿到结论后由 Neon 修复验证 |
+| **可行性红队** | 跨模块设计、公共契约变更、核心训练/仿真链路或高返工方案，准备回答「可行」前 | 派 Astra 只读拷问，合并「原方案 + 风险清单 + 修正结论」后再答复 |
+| **L3 独立审查** | Tier 2/3 改动过 L1 + L2 后 | 按 [loop-review.md](../../.agents/skills/review/references/loop-review.md) 把 `Lens A / D`（及核心热路径 `Lens C`、关键复审）派给 Astra |
+| **排障卡壳** | 同一 Bug 或性能瓶颈连改 2 轮仍未定位根因 | 停止盲试，打包现象、日志与关键路径交 Astra 只读诊断，Neon 据结论修复验证 |
 
-### 2.2 `gpt-6.3-astra` → 主动调用 `gemini-4-neon`
+### 2.2 Astra → Neon
 
-| 触发场景 | 具体条件 | 委派动作 |
+| 场景 | 条件 | 动作 |
 | --- | --- | --- |
-| **商定方案后的实现外包** | 与用户敲定架构或根因后进入多文件编码、批量重构、补回归单测或跑完整 L1/L2/L4 链路 | Astra 写出精确规格（目标文件、边界约束、必跑验证命令、避坑清单），委派 `antigravity / gemini-4-neon` 实施与自测；完成后由 **Astra 亲自通读完整模块终审验收**（仅 **Tier 2 且终审过程 Astra 未直接改代码** 时，按 `Lens A` 审查卡出账并在回执注明 `Astra 规格终审 / Neon 实现`；**Tier 3、跨模块架构变更或 Astra 亲自改了代码** 严禁豁免，须补派独立只读 Reviewer） |
-| **长篇说明 / `human/` 简版** | 需要产出面向人读的 `human/` 简版或清晰长文讲解 | 委派 `gemini-4-neon` 起草，Astra 复核关键事实与技术边界 |
+| **实现外包** | 方案敲定后进入多文件编码、批量重构、补单测或跑完整 L1/L2/L4 链路 | Astra 写精确规格与验收命令派给 Neon；完成后 Astra 做规格终审，**规格终审不能替代独立 Review** |
+| **长文 / `human/` 简版** | 需要面向人的长篇讲解或简版 | Neon 起草，Astra 复核事实与边界 |
 
-- **Astra 自做例外**：单文件小修（≤ 30 行）、纯只读调研/审计，直接由 `gpt-6.3-astra` 自行完成，不强行外包。
-
----
-
-## 3. 三条防翻车护栏（硬约束）
-
-1. **单跳硬上限（禁止套娃）**：跨模型 `delegate_task` **最大深度 = 1**。每次派发 Prompt 必须明文写明：「你是被委托的子执行者/审查者，严禁再调用 `delegate_task` 或拉起任何下级子代理」，杜绝 `Neon → Astra → Neon` 无限乒乓。
-2. **主从单一交付与 `Disputed` 出口**：谁承接用户当前对话，谁就是总负责人（Orchestrator），统一整合验证并交付；若双方在架构或 Review 结论上僵持，按 [loop-review.md](../../.agents/skills/review/references/loop-review.md) 记为 `Disputed`，列出双方客观证据交由用户裁决。
-3. **防过度防御 / 防过度乐观提问法**：
-   - **问 Astra**：不空泛问“能不能做”，改问「**假设必须达成 X，按此方案落地会在哪几个具体位置失效？每条若要成立，最小前置条件是什么？**」；Review 中标 `Blocking / High` 须附 `File:Line` 与具体触发路径，纯理论担忧标 `Suspected` 或 `Low`。
-   - **约束 Neon**：架构拍板、改公共接口、宣称 Bug 根治或证伪 `Suspected`，只认实跑证据或 Astra 反方核验，不凭口头自信直接定案。
+- **Astra 自做例外**：改动总量 ≤ 200 行（新增 + 修改）、涉及 ≤ 3 个文件且不改公共契约的改动，以及纯只读调研/审计，Astra 直接自做，不委派。委派要经过「写规格 → 派发 → 等实现 → 回读验收」四步串行，小改动自做更快。
 
 ---
 
-## 4. 标准委派 Prompt 骨架
+## 3. 怎么派发
 
-- **Neon → Astra（方案红队 / 根因诊断，只读）**：
-  > 你是独立只读审查者（严禁修改文件、严禁再调用 `delegate_task` 或启动任何下级子代理）。请基于仓库现状审视以下方案/问题：`<目标与方案摘要>`。请回答：① 假设必须达成该目标，最可能在哪些具体位置（附 `File:Line` 与触发路径）失效？② 每项风险若要绕过，最小成立前提是什么？③ 哪些担忧目前缺乏证据（标 `Suspected`）？
-- **Astra → Neon（规格驱动实现）**：
-  > 你是本次任务的执行者（严禁再调用 `delegate_task` 或启动任何下级子代理）。请严格按以下规格实施改动并自测：目标 `<一句话>`；涉及文件 `<清单>`；必须守住的边界与约束 `<清单>`；必跑验收命令 `<L1/L2 命令>`。完成后返回改动摘要、实际命令输出与任何发现的边界偏差，由我进行终审验收。
+- **会话首次核验**：首次委派前按可用入口各调 1 次 `orchestrator_capabilities`，禁止无限重试。目标模型因截断未列出（有 `omittedModels`）时，允许再做 1 次定向检索，区分「未列出」与「不可用」。
+  - **Antigravity 入口顺序**：先 `call_mcp_tool(ServerName="t3-code", ToolName="...")`（Lazy MCP），无 MCP 但有 `T3_ACP_MCP_NODE` 时走 `acp-mcp-call`。严禁因顶层工具表不可见而跳过核验，严禁用原生 `invoke_subagent` 冒充 Astra。
+- **显式传 effort**（`target.options`，否则子任务继承父线程档位）：
+  - Astra：默认 `reasoningEffort: "high"`（含 L3 审查）；可行性红队、卡壳根因诊断用 `max`；`ultra` / `persistent` 仅在用户明确要求时使用（`persistent` 会注入 24 小时预算并要求持续自我加码）。
+  - Neon：`thought_level` 用默认 `high`；纯机械改动或起草可降为 `medium`。
+- **显式降级（仅 3 种情况）**：① 调用入口全部缺失；② 核验确认目标 Provider / 模型不可用；③ `delegate_task` 实际派发报错。此时立即停止重试并降级，严禁静默换成其他未约定模型。L3 优先降级为本机原生独立只读子代理并在回执注明实际模型与原因；原生子代理也不可用时按 [independent-review.md](../independent-review.md) 标 `Unavailable`；非 L3 场景注明已降级为单模型执行。
+
+---
+
+## 4. 派发之后：等待与回收
+
+子任务完成时，T3 会把完成通知作为一条新消息投递给父线程，**父线程空闲时会自动开启新 turn 处理**，结束 turn 不会丢结果。
+
+- **先并行干活**：派发后立即做自己能做的部分（读上下游、准备验收清单、跑不冲突的测试），不要干等。
+- **无事可做就结束 turn**：回复写明「已派发 `<taskId>` / 目标 / 待验收项」，把对话交还用户，等完成通知自动唤醒。**禁止用 `sleep` 占住 turn 等结果**：占住期间用户无法插话（2026-12-13 实测 Astra 155 次 `sleep` 共占住 turn 135 分钟）。
+- **短任务可阻塞**：预期 ≤ 45 秒的委派用 `mode:"wait"` + `timeoutMs:45000`（工具上限 45 秒，超时不取消子任务）。
+- **禁止轮询**：不做 `sleep` → `task_status` 循环。
+- **一次派齐**：相互独立的任务或审查视角在同一轮并行派发，不逐个串行等待（并发槽位不足时可分批，在回执留痕）。
+- **回收核对**：终态（`completed` / `failed` / `cancelled`）；实际执行模型（`executedModel` 与目标不一致须在回执披露）；只读审查前后的 `git status --short`（跨 Provider 只能行为只读，需核查有无异常写入）。
+
+---
+
+## 5. 子代理复用（Prompt Cache）
+
+每新开一个子代理都要重读仓库和规则，缓存无法命中。
+
+- **默认复用**：后续任务与已有子代理**串行、同仓库/模块/主题**时，必须发回原线程续做：
+  - 跨模型子线程：`t3_thread_send`（`threadId` 取派发返回的 `childThreadId`；子线程已结束时会以原上下文开新任务并返回新 `taskId`）；
+  - Codex 原生子代理：`followup_task`（目标空闲时会触发新 turn；`send_message` 只投递消息、不触发 turn）；Antigravity 原生子代理：用其续聊工具（如 `send_message`）。
+- **只在以下情况新建**：① 任务真正并行且相互独立；② 切换到无关仓库，或原线程上下文已明显污染；③ 独立审查的首轮（每个视角一个新 Reviewer）。
+- **审查线程的复用边界**：实现/调研线程严禁兼任 Reviewer（违反「执行者 ≠ 审计者」）。Round 2~3 复审优先发回 Round 1 **同模型**的审查线程（同模型有多个时优先发回 `Lens A` 线程，没有则发回任一同模型线程），只核对未闭环项与新退化；只有需要换模型时才新建。
+
+---
+
+## 6. 提问法与 Prompt 骨架
+
+- **问 Astra**：不空问「能不能做」，改问「假设必须达成 X，按此方案会在哪几个具体位置失效？每条要成立的最小前提是什么？」。`Blocking / High` 须附 `File:Line` 与触发路径，无实证的担忧标 `Suspected` 或 `Low`。
+- **约束 Neon**：拍板架构、改公共接口、宣称 Bug 根治或证伪 `Suspected`，只认实跑证据或 Astra 反方核验。
+- **僵持**：双方在架构或审查结论上僵持时记为 `Disputed`，列出双方证据交用户裁决。
+- **Neon → Astra（只读红队 / 诊断）**：`你是独立只读审查者（严禁修改文件、严禁再调用 delegate_task 或启动下级子代理）。工作树绝对路径：<abs_path>；范围：<files/refs>；目标与方案摘要：<要审视的目标与方案>。请回答：① 假设必须达成目标，最可能在哪些位置（File:Line + 触发路径）失效？② 最小成立前提是什么？③ 缺乏证据的担忧标 Suspected。`
+- **Astra → Neon（规格实现）**：`你是本次任务执行者（严禁再调用 delegate_task 或启动下级子代理）。工作树绝对路径：<abs_path>；目标：<一句话>；涉及文件：<清单>；边界约束：<清单>；必跑验收命令：<L1/L2 命令>。完成后返回改动摘要、命令输出与任何偏差。`
+- **L3 审查派发骨架**：见 [loop-review.md §2](../../.agents/skills/review/references/loop-review.md)。

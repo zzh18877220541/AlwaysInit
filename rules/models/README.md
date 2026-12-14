@@ -6,8 +6,8 @@
 
 | 模型 / 客户端 | 加载方式 | 事实来源文件 | 其他模型是否读取 |
 | --- | --- | --- | --- |
-| Gemini / Antigravity / Gemini CLI | Antigravity 自动叠加 `AGENTS.md` + `GEMINI.md`；Gemini CLI 需在 `~/.gemini/settings.json` 配 `"context": {"fileName": ["AGENTS.md", "GEMINI.md"]}` | [GEMINI.md](../../GEMINI.md) | 否（0 token 开销） |
-| Claude Code | 客户端自动加载根目录 `CLAUDE.md`（顶部 `@AGENTS.md` 继承通用宪法） | [CLAUDE.md](../../CLAUDE.md) | 否（0 token 开销） |
+| Gemini / Antigravity / Gemini CLI | Antigravity 自动叠加 `AGENTS.md` + `GEMINI.md`；Gemini CLI 需在 `~/.gemini/settings.json` 配 `"context": {"fileName": ["AGENTS.md", "GEMINI.md"]}` | [GEMINI.md](../../GEMINI.md) | 否（无需加载对应纠偏文件） |
+| Claude Code | 客户端自动加载根目录 `CLAUDE.md`（顶部 `@AGENTS.md` 继承通用宪法） | [CLAUDE.md](../../CLAUDE.md) | 否（无需加载对应纠偏文件） |
 | Codex / GPT（无独立根文件名的客户端） | 通过 `AGENTS.md` 路由表按自身模型按需读取 | [codex.md](codex.md) | 否（其他模型忽略该行） |
 | 跨模型双向互补协作（`gemini-4-neon` ↔ `gpt-6.3-astra`） | 各模型专属文件按触发条件引用，或经 `AGENTS.md` 路由读取 | [cross-model-collab.md](cross-model-collab.md) | 仅在触发跨模型委派时按需读取 |
 
@@ -15,7 +15,7 @@
 
 ## 2. 本机全局入口（跨仓库生效，非仓内文件）
 
-若希望某条模型纠偏对本机**所有仓库**生效，可同步到各客户端全局位置：
+若希望某条模型纠偏对本机**所有仓库**生效，可同步到各客户端全局位置（**全局文件须保持核心规则自包含**，不依赖仓内相对链接在无 AlwaysInit 的子仓中一定存在）：
 - Gemini / Antigravity：`~/.gemini/GEMINI.md` / `~/.gemini/config/`
 - Claude Code：`~/.claude/CLAUDE.md`
 - Codex：`~/.codex/AGENTS.md`（或 `~/.codex/config.toml` 的 `developer_instructions`）
@@ -23,5 +23,5 @@
 ## 3. 编写原则
 
 - **只写经验证的真问题**：遇到某模型反复出现特定坏习惯再补一条，不预写空泛口号。
-- **不与 `AGENTS.md` 重复**：通用红线与流程写进 `AGENTS.md` / `rules/`，这里只放模型特有纠偏。
+- **不与 `AGENTS.md` 重复**：通用红线与流程写进 `AGENTS.md` / `rules/`，跨模型委派机制写进 [cross-model-collab.md](cross-model-collab.md)，模型文件只放该模型特有的坏习惯纠偏并链接出处。例外：`GEMINI.md` 经 `~/.gemini/GEMINI.md` 软链全局生效，在其他仓里相对链接会失效，核心规则须自包含摘要。
 - **保持精炼**：每个模型文件建议控制在 50 行以内。

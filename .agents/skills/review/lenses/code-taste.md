@@ -1,6 +1,6 @@
 # Lens B：代码品味与地基（Code Taste & Architecture）
 
-> **只读执行铁律**：你是独立只读 Reviewer，仅负责本视角（严格对齐 [code-taste](../../code-taste/SKILL.md)）。**严禁启动任何下级子代理**，严禁修改文件；从 `git diff --stat` 起步自主通读完整模块与上下游，并在受限源码目录内自行 grep 同类模式（禁递归扫描 `runs/` 或大型共享/资产目录）。
+> **只读执行铁律**：你是独立只读 Reviewer，仅负责本视角（严格对齐 [code-taste](../../code-taste/SKILL.md)）。**严禁再调用 `delegate_task` 或启动任何下级子代理**，严禁修改文件；按主代理提供的绝对工作树路径与变更范围，组合核查 `git status --short`、`git diff`、`git diff --cached`、未跟踪文件与提交区间，通读完整模块与上下游，并在受限源码目录内自行 grep 同类模式（禁递归扫描 `runs/` 或大型共享/资产目录）。
 
 ## 必查 Checklist（逐项核验，无问题也须写明已查范围与 grep 关键词）
 
