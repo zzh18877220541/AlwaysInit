@@ -20,6 +20,6 @@
 - **局部网格一次生产**。刚体局部网格只生产一次，运行期仅由相机与刚体位姿驱动变换。
 - **背景分治复用**。固定视角用平面前向 Z 深度片，移动与腕部视角用 RGB-D 探针，静态背景烘焙与完整离线参考共用同一离线布光。
 - **灯光与背景方案**。经目检 9 张诊断原图，本批真实 WB 场景采用通用显式配置 `wb_isaac_v1`（Blender `4.5.3` 导入后的全部 USD 灯与 World Background 同乘 `1/512`，不缩放材质自发光，`AgX`、`Medium High Contrast`、`0 EV`，写入配方影响包 ID，不宣称物理标定且不按场景定制）。该配置仅作用于共用离线输入场景、Track 1 Cycles 参考与静态背景烘焙（固定视角与探针同设定），未改 Track 2 原版动态前景仍用写死 `l_sun`/`l_fill` 与 ACES，Track 3 候选差异须逐项披露，禁止反向用参考图调色。
-- **阶段进度**。截至 `2026-12-13 13:48 UTC`，`code/robo-sim` 独立分支 `feat/wb-spatial-render` 提交 `33e008e6` 已完成包契约、USD 前端、Blender 导入与 520 帧位姿回放 4 个单元并过独立复审（累计 66 项测试），均尚未合入 `code/robo-sim` `main`。原生 GPU 渲染、灯光配方接线与几何导出仍在开发审查，未宣称端到端集成。正式评测作业须在合入后经本机适配器按 `collect` 落盘至 `runs/robo-sim/`。
+- **阶段进度**。以 `code/robo-sim` 独立分支 `feat/wb-spatial-render` 提交 `abe33253`（`2026-12-14 14:09+08:00`）为截点，已完成包契约、USD/Blender 编译回放、三轨评测与基准（开发集 35 帧真值）、支撑顶视图图集（仅 CPU 分析）与同源灯光 ABI 2.0（57 项 GPU 测），均尚未合入 `code/robo-sim` `main`。开发压测严格限 `B=1/8/32` 与 `6144 MiB`（旧 `B=128/256/512` 全部作废）。独立 GPU 接触阴影当前仅 CPU 合成验证，腕机桌面底色缺失与近距前景尚有恶化，整帧联合集成待推进，优先打通大盘与硬伤、不做 `0.01` 级微调。正式评测须在合入后经本机适配器按 `collect` 落盘至 `runs/robo-sim/`。
 
-详见 [研究方案与固定评测协议](../common/wb-spatial-render-protocol.md)、[分组与身份冻结清单（仅限评测与审计）](../common/wb-spatial-render-splits-freeze.md)、[立项进展记录](../progress/2026-12-13-WB-SpatialRT研究立项与盲测冻结.md) 与 [场景编译与可见性阶段记录](../progress/2026-12-13-SpatialRT场景编译与可见性.md)。
+详见 [研究方案与固定评测协议](../common/wb-spatial-render-protocol.md)、[分组与身份冻结清单（仅限评测与审计）](../common/wb-spatial-render-splits-freeze.md)、[立项进展记录](../progress/2026-12-13-WB-SpatialRT研究立项与盲测冻结.md)、[场景编译与可见性阶段记录](../progress/2026-12-13-SpatialRT场景编译与可见性.md) 与 [三轨与近场外观阶段记录](../progress/2026-12-14-SpatialRT三轨与近场外观.md)。
