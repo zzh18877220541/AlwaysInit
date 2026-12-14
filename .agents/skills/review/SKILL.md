@@ -1,7 +1,9 @@
 ---
 name: review
-description: 代码、配置、资产或规范改动后的统一验证与评审规范：涵盖 L1 静态门禁、L2 高信噪比单测与小规模测试（反冗余/反假绿灯）、L3 代码改动后独立只读 Loop Review、L4 整体闭环测试及交付回执（随 alwaysinit 跨机器迁移）。
+description: 独立审查流程的分级验证和独立 Loop Review。Astra 主对话仅在用户明确指定该流程时使用。
 ---
+
+适用范围见[模型索引](../../../rules/models/README.md#独立审查)。
 
 # 统一 Review 与验证规范
 

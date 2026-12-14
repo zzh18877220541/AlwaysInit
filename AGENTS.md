@@ -9,11 +9,11 @@
 - **`code/` 受限**：未经用户明确允许，不得将新代码归入 `code/`；详见 [rules/docs-and-migration.md](rules/docs-and-migration.md)。
 - **现场保护**：已有结果、他人任务与并行未提交改动受保护，禁止 `reset --hard` 或无确认清理。
 
-## 通用交付铁律
+## 共用边界与模型入口
 
-- **Worktree 隔离并行**：同仓多任务并行时用独立 `git worktree` + 独立分支，禁止在脏主工作树混改；详见 [rules/git-worktree.md](rules/git-worktree.md)。
-- **小步原子 Commit**：逻辑单元通过门禁、单测与独立 Review 后立即精确暂存并提交，多仓分仓提交；详见 [rules/git-worktree.md](rules/git-worktree.md)。
-- **默认强制独立 Reviewer**：执行者 ≠ 审计者；任何实质性产出在提交与交付前，主动派发独立只读 Reviewer 子代理对整体代码进行审查（非仅审 diff），排查疏漏、Bug、正确性与效率问题并闭环阻断/高风险项，回复附 Review 回执；详见 [rules/independent-review.md](rules/independent-review.md)。
+- 所有模型写代码、重构和优化时遵循 [code-taste](.agents/skills/code-taste/SKILL.md)。并行隔离、验证和小步原子提交遵循 [Git 规则](rules/git-worktree.md)。
+- **Astra 主对话**只用 Astra，遵守共用边界和目标仓约束，按需查下方资料。[专属流程](rules/models/codex.md)暂留空。默认不加载其他模型的流程，不强制委派、Loop Review 或固定回执。
+- **Neon 主对话**按 [GEMINI.md](GEMINI.md) 执行。其他模型的入口见 [模型索引](rules/models/README.md)。受托审查者只执行所收任务，不再委派。
 
 ## 目录分工
 
@@ -30,10 +30,4 @@
 | 定位研究主题、进展与问题 | [workspace/index.md](workspace/index.md) |
 | 训练、采集、评测、续跑、记进展 | [workspace-operator](.agents/skills/workspace-operator/SKILL.md) |
 | 迁入新环境或接入站点能力 | [adapter-implementation](.agents/skills/adapter-implementation/SKILL.md) |
-| 写代码、重构、系统性能优化 | [code-taste](.agents/skills/code-taste/SKILL.md) |
-| 并行 Worktree 与原子提交细则 | [rules/git-worktree.md](rules/git-worktree.md) |
-| 静态门禁、单测/闭环与独立 Loop Review | [review](.agents/skills/review/SKILL.md)（铁律摘要见 [rules/independent-review.md](rules/independent-review.md)） |
 | `human/` 简版写法、`code/` 边界与迁移包 | [rules/docs-and-migration.md](rules/docs-and-migration.md) |
-| I/O 禁扫范围与网络下载代理规则 | [rules/io-and-network.md](rules/io-and-network.md) |
-| 模型特定行为纠偏（仅按自身模型读取） | [rules/models/README.md](rules/models/README.md)（Gemini 自动读 `GEMINI.md`；Claude 自动读 `CLAUDE.md`；Codex/GPT 读 [codex.md](rules/models/codex.md)） |
-| 按主对话模型分工、等待回收与子代理复用 | [rules/models/cross-model-collab.md](rules/models/cross-model-collab.md) |

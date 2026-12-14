@@ -8,8 +8,13 @@
 | --- | --- | --- | --- |
 | Gemini / Antigravity / Gemini CLI | Antigravity 自动叠加 `AGENTS.md` + `GEMINI.md`；Gemini CLI 需在 `~/.gemini/settings.json` 配 `"context": {"fileName": ["AGENTS.md", "GEMINI.md"]}` | [GEMINI.md](../../GEMINI.md) | 否（无需加载对应纠偏文件） |
 | Claude Code | 客户端自动加载根目录 `CLAUDE.md`（顶部 `@AGENTS.md` 继承通用宪法） | [CLAUDE.md](../../CLAUDE.md) | 否（无需加载对应纠偏文件） |
-| Codex / GPT（无独立根文件名的客户端） | 通过 `AGENTS.md` 路由表按自身模型按需读取 | [codex.md](codex.md) | 否（其他模型忽略该行） |
-| 按主对话模型分工、等待回收与子代理复用 | 各模型专属文件按触发条件引用，或经 `AGENTS.md` 路由读取 | [cross-model-collab.md](cross-model-collab.md) | 选择执行或审查模型时按需读取 |
+| Codex / GPT | Astra 主对话直接按工作区入口执行 | [codex.md](codex.md) | 否 |
+| Neon 任务调度 | 仅主对话委派时读取 | [cross-model-collab.md](cross-model-collab.md) | 仅在执行对应审查时按需读取 |
+
+### 独立审查
+
+- **Neon 及其他非 Astra 主对话**沿用[独立审查规则](../independent-review.md)和 [review](../../.agents/skills/review/SKILL.md)，按档位完成验证、Loop Review 与回执。
+- **Astra 主对话**仅在用户明确要求相应审查流程时启用。执行 Git 规则、`code-taste`、测试或故障排查均不自动启用。
 
 > 后续若接入新模型：客户端支持专属根文件时，沿用“专属根文件 = 单一事实来源”；仅读 `AGENTS.md` 时，在 `rules/models/<model>.md` 新增并在 `AGENTS.md` 路由表登记。
 
@@ -23,5 +28,5 @@
 ## 3. 编写原则
 
 - **只写经验证的真问题**：遇到某模型反复出现特定坏习惯再补一条，不预写空泛口号。
-- **不与 `AGENTS.md` 重复**：通用红线与流程写进 `AGENTS.md` / `rules/`，跨模型委派机制写进 [cross-model-collab.md](cross-model-collab.md)，模型文件只放该模型特有的坏习惯纠偏并链接出处。例外：`GEMINI.md` 经 `~/.gemini/GEMINI.md` 软链全局生效，在其他仓里相对链接会失效，核心规则须自包含摘要。
+- **不与 `AGENTS.md` 重复**：通用红线与流程写进 `AGENTS.md` / `rules/`，跨模型委派机制写进 [cross-model-collab.md](cross-model-collab.md)，模型文件只放该模型特有的规则并链接出处。例外：`GEMINI.md` 经 `~/.gemini/GEMINI.md` 软链全局生效，在其他仓里相对链接会失效，核心规则须自包含摘要。
 - **保持精炼**：每个模型文件建议控制在 50 行以内。
