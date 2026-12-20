@@ -8,6 +8,7 @@
 - 所有来源均可按需使用现有本地代理。**只有大量下载（模型权重、checkpoint、大型数据集）必须直连**，直连检查见 [rules/io-and-network.md](rules/io-and-network.md)。
 - **`code/` 受限**：未经用户明确允许，不得将新代码归入 `code/`；详见 [rules/docs-and-migration.md](rules/docs-and-migration.md)。
 - **现场保护**：已有结果、他人任务与并行未提交改动受保护，禁止 `reset --hard` 或无确认清理。
+- **真端到端验收**：端到端验证必须用**真实业务输入**（真实视频/真实资产/真实场景）走生产统一入口实跑，严禁用合成测试或 Mock 冒充 E2E；详见 [EXPECT.md](EXPECT.md) 与 [testing-gates.md](.agents/skills/review/references/testing-gates.md)。
 
 ## 共用边界与模型入口
 
@@ -27,7 +28,9 @@
 
 | 场景 | 先读这里 |
 | --- | --- |
+| 期望能力清单与真 E2E 验收口径（仅用户批准可改） | [EXPECT.md](EXPECT.md) |
 | 定位研究主题、进展与问题 | [workspace/index.md](workspace/index.md) |
 | 训练、采集、评测、续跑、记进展 | [workspace-operator](.agents/skills/workspace-operator/SKILL.md) |
 | 迁入新环境或接入站点能力 | [adapter-implementation](.agents/skills/adapter-implementation/SKILL.md) |
 | `human/` 简版写法、`code/` 边界与迁移包 | [rules/docs-and-migration.md](rules/docs-and-migration.md) |
+| 进行 robo-sim 开发 | 先读 [docs 文档](code/robo-sim/docs/README.md)与[总体架构](code/robo-sim/docs/PRODUCT_ARCHITECTURE.md)，并按[功能文档维护约定](code/robo-sim/docs/features/README.md)更新文档 |
