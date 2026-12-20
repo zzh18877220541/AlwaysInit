@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="1000" viewBox="0 0 1360 1000" font-family="ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f7d4f"/></marker><marker id="ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c2413b"/></marker></defs>
+<rect width="1360" height="1000" fill="#fbfcfd"/>
+<text x="32" y="44" font-size="24" font-weight="700" fill="#0b1f33">WorldBuilder 架构（重构进行中，commit 2a476d3 + 未提交改动）</text>
+<text x="32" y="70" font-size="13" fill="#5a6b7c">绿实线＝当前已被调用；红虚线＝契约已定义但还没有消费者／调用点尚未改为新签名</text>
+<rect x="40" y="830" width="470" height="140" rx="8" fill="#eef6f1" stroke="#3d8a5f" stroke-width="1.6"/>
+<text x="52" y="852" font-size="13" font-weight="700" fill="#0b1f33">L0 conventions/  纯契约（无子进程、无工具调用）</text>
+<text x="52" y="872" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">world_frame   FLU/SI 常量 · 位姿数学 · Stage 元数据检查</text>
+<text x="52" y="889" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">physics_rules 单一 PhysicsScene · 重力 · 被动关节语义</text>
+<text x="52" y="906" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">anchors       base_mount/flange · 装配位姿</text>
+<text x="52" y="923" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">grades        等级←门类推导 · 只升不降</text>
+<text x="52" y="940" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">verdict       verdict/v1：subject 摘要 + 门结果 → status/grade</text>
+<text x="52" y="957" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">run_state     运行状态机 · identities UUID 注册表 · hashing</text>
+<rect x="40" y="650" width="470" height="160" rx="8" fill="#eef2f8" stroke="#3f6fa0" stroke-width="1.6"/>
+<text x="52" y="672" font-size="13" font-weight="700" fill="#0b1f33">L1 runtime/  外部工具统一入口</text>
+<text x="52" y="692" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">config      站点配置 sites/*.json + WB_* 覆盖（无机器路径）</text>
+<text x="52" y="709" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">procs       run_logged：进程组/日志/硬超时/回执</text>
+<text x="52" y="726" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">usd         UsdTools：有 pxr 就地执行，否则派 usd_probe</text>
+<text x="52" y="743" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">usd_probe   inspect/strip-scenes：FLU·kpu·依赖闭包·layer 哈希</text>
+<text x="52" y="760" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">agent       AgentRunner：codex 参数、沙箱、超时、会话、用量</text>
+<text x="52" y="777" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">sims        Blender / Isaac / metrics 解释器命令与环境</text>
+<rect x="40" y="470" width="470" height="160" rx="8" fill="#fdf4e7" stroke="#b3752a" stroke-width="1.6"/>
+<text x="52" y="492" font-size="13" font-weight="700" fill="#0b1f33">L2 assetpkg/  RWR 包核心（三工作流共用）</text>
+<text x="52" y="512" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">contract     rwr-asset/v1 结构·语义·资源检查</text>
+<text x="52" y="529" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">literals     顶层字面量读/改写（替代 6 份 _literal_assign）</text>
+<text x="52" y="546" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">flu          FLU 刚性归一化    geometry  AABB/轴语义/尺寸匹配</text>
+<text x="52" y="563" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">build        显式编译器 package | declarative（不再静默回退）</text>
+<text x="52" y="580" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">runtime      框架编译器：白模 + USD/GLB/URDF/MJCF</text>
+<text x="52" y="597" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">ingest/      USD·glTF·URDF·MJCF → 包（transcribe 等）</text>
+<rect x="40" y="290" width="470" height="160" rx="8" fill="#f3eefa" stroke="#6b4fa0" stroke-width="1.6"/>
+<text x="52" y="312" font-size="13" font-weight="700" fill="#0b1f33">L3 asset_library/  三条工作流唯一耦合点</text>
+<text x="52" y="332" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">catalog_db  revisions(uuid+revision) + current 指针</text>
+<text x="52" y="349" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">admission   verdict/v1 绑定 + 库自重跑静态门 + 暂存</text>
+<text x="52" y="366" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">card        AssetCard（显式 axis、锚点查找）</text>
+<text x="52" y="383" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">store       admit / instantiate / search</text>
+<text x="52" y="400" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">            等级由门推导，重入不得降级</text>
+<text x="52" y="417" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">            旧单表 catalog → migrate（记 legacy-import）</text>
+<rect x="760" y="120" width="250" height="130" rx="8" fill="#ffffff" stroke="#b9c3cc" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="772" y="142" font-size="13" font-weight="700" fill="#0b1f33">object_convert</text>
+<text x="772" y="162" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">转录 → 校验 → 入库</text>
+<text x="772" y="179" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">dispatcher/verify</text>
+<text x="772" y="196" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">run_funnel/tier15</text>
+<text x="772" y="213" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">admit_batch</text>
+<text x="772" y="230" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace"></text>
+<text x="772" y="247" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">状态：仍用旧 admit 签名</text>
+<rect x="1040" y="120" width="250" height="130" rx="8" fill="#ffffff" stroke="#b9c3cc" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="1052" y="142" font-size="13" font-weight="700" fill="#0b1f33">robot_fidelity</text>
+<text x="1052" y="162" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">本体/附件保真度</text>
+<text x="1052" y="179" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">packager · attachment_flow</text>
+<text x="1052" y="196" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">fidelity_tools/arm_physics</text>
+<text x="1052" y="213" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace"></text>
+<text x="1052" y="230" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace"></text>
+<text x="1052" y="247" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">状态：仍自写 verdict</text>
+<rect x="760" y="300" width="250" height="120" rx="8" fill="#ffffff" stroke="#b9c3cc" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="772" y="322" font-size="13" font-weight="700" fill="#0b1f33">video2sim</text>
+<text x="772" y="342" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">组装 → 门控 → 评审 → 交付</text>
+<text x="772" y="359" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">closed_loop · composer</text>
+<text x="772" y="376" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">verification · delivery</text>
+<text x="772" y="393" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace"></text>
+<text x="772" y="410" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">状态：self-check 回执</text>
+<path d="M880,250 C710.0,250 710.0,340 540,340" fill="none" stroke="#c2413b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#ahd)"/>
+<path d="M1160,250 C855.0,250 855.0,360 550,360" fill="none" stroke="#c2413b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#ahd)"/>
+<path d="M880,330 C710.0,330 710.0,390 540,390" fill="none" stroke="#c2413b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#ahd)"/>
+<text x="660" y="300" font-size="11" fill="#c2413b" text-anchor="middle" font-weight="400" font-family="ui-sans-serif,system-ui">admit(…, verification_grade=) ← 旧签名，新门要求 verdict/v1</text>
+<rect x="760" y="460" width="530" height="120" rx="8" fill="#fdeeee" stroke="#c2413b" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="772" y="482" font-size="13" font-weight="700" fill="#0b1f33">缺失：L2.5 review/ 审核引擎</text>
+<text x="772" y="502" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">Builder → 门控（缺输入即失败） → 只读 Reviewer → verdict/v1</text>
+<text x="772" y="519" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">object_convert.verify 已经符合这个形状，只差输出 verdict/v1</text>
+<text x="772" y="536" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">video2sim.assemble + 审计同构；robot_fidelity 的 host review 同构</text>
+<text x="772" y="553" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">目标：三条工作流只提供 build 提示、门清单、评审标准</text>
+<rect x="760" y="610" width="250" height="150" rx="8" fill="#ffffff" stroke="#9aa7b4" stroke-width="1.6"/>
+<text x="772" y="632" font-size="13" font-weight="700" fill="#0b1f33">已真正复用（被≥2方引用）</text>
+<text x="772" y="652" font-size="11" fill="#33475b" font-family="ui-monospace,Menlo,monospace">world_frame   3 条 + 库</text>
+<text x="772" y="669" font-size="11" fill="#33475b" font-family="ui-monospace,Menlo,monospace">physics_rules 3 条</text>
+<text x="772" y="686" font-size="11" fill="#33475b" font-family="ui-monospace,Menlo,monospace">anchors       机器人 + 库</text>
+<text x="772" y="703" font-size="11" fill="#33475b" font-family="ui-monospace,Menlo,monospace">scene_delivery video2sim</text>
+<text x="772" y="720" font-size="11" fill="#33475b" font-family="ui-monospace,Menlo,monospace">asset_library 3 条</text>
+<rect x="1030" y="610" width="260" height="150" rx="8" fill="#ffffff" stroke="#c2413b" stroke-width="1.6"/>
+<text x="1042" y="632" font-size="13" font-weight="700" fill="#0b1f33">定义了但还没人用</text>
+<text x="1042" y="652" font-size="11" fill="#33475b" font-family="ui-monospace,Menlo,monospace">verdict/v1     无生产者</text>
+<text x="1042" y="669" font-size="11" fill="#33475b" font-family="ui-monospace,Menlo,monospace">run_state      无调用方</text>
+<text x="1042" y="686" font-size="11" fill="#33475b" font-family="ui-monospace,Menlo,monospace">runtime.agent  无调用方</text>
+<text x="1042" y="703" font-size="11" fill="#33475b" font-family="ui-monospace,Menlo,monospace">runtime.procs  无调用方</text>
+<text x="1042" y="720" font-size="11" fill="#33475b" font-family="ui-monospace,Menlo,monospace">assetpkg.geom/literals/flu</text>
+<text x="1042" y="737" font-size="11" fill="#33475b" font-family="ui-monospace,Menlo,monospace">只被 asset_library 使用</text>
+<rect x="40" y="120" width="470" height="150" rx="8" fill="#fff8e6" stroke="#b98900" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="52" y="142" font-size="13" font-weight="700" fill="#0b1f33">地基判断：结构对了，尚未受力</text>
+<text x="52" y="162" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">✓ 依赖方向已修正：库/契约/运行时不再 import 工作流（审查前是反的）</text>
+<text x="52" y="179" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">✓ 机器路径全部移出代码（sites/default.json + WB_*）</text>
+<text x="52" y="196" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">✓ 单测未跑通新层；CI 门禁仍是旧规则</text>
+<text x="52" y="213" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">✗ 没有任何模块产出 verdict/v1 → admission 会拒绝全部现有调用</text>
+<text x="52" y="230" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">✗ adm 签名/等级语义变了，9 处调用点要改</text>
+<text x="52" y="247" font-size="12" fill="#33475b" font-family="ui-monospace,Menlo,monospace">✗ identity_registry 已迁 conventions.identities，4 处旧 import 未改</text>
+</svg>

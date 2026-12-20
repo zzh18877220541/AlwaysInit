@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "identities": {
+    "material:geniesim/benchmark_dishwasher_001/pbr": {
+      "id": "2992a365-aa42-4c3c-ba02-adf4d7bb87e9",
+      "kind": "material",
+      "key": "geniesim/benchmark_dishwasher_001/pbr",
+      "name": "GenieSimAssets dishwasher PBR",
+      "aliases": [
+        "洗碗机原始材质",
+        "ml_body",
+        "dishwasher_pbr"
+      ],
+      "description": "原始洗碗机表面反光配方。颜色、金属度、粗糙度与法线由四张共用贴图驱动。"
+    },
+    "object:529a8822-8fa7-47f8-b90e-477632331dad": {
+      "id": "529a8822-8fa7-47f8-b90e-477632331dad",
+      "kind": "object",
+      "key": "529a8822-8fa7-47f8-b90e-477632331dad",
+      "name": "Bread Maker",
+      "aliases": [
+        "面包机",
+        "panificadora",
+        "pain machine"
+      ],
+      "description": "Automatic bread maker with control panel, lid, and removable baking pan"
+    },
+    "object:geniesim/benchmark_dishwasher_001": {
+      "id": "f9fd4f2e-7f77-41da-9c9d-cb861e8b091a",
+      "kind": "object",
+      "key": "geniesim/benchmark_dishwasher_001",
+      "name": "GenieSimAssets dishwasher",
+      "aliases": [
+        "洗碗机",
+        "benchmark_dishwasher_001",
+        "lib_3314b46ed3104651"
+      ],
+      "description": "GenieSimAssets 原始洗碗机对象。"
+    }
+  }
+}
